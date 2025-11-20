@@ -8,10 +8,12 @@ up:
 down:
 	$(DOCKER_COMPOSE) down
 php-fpm:
-	docker-compose exec php-fpm bash
-clear:
-	docker-compose run --rm php-fpm php artisan opti:clear
-unit: build
-	$(DOCKER_COMPOSE) run --rm $(PHP_SERVICE) php artisan test --testsuite=Unit
+	$(DOCKER_COMPOSE) exec php-fpm bash
+run-all:
+	$(DOCKER_COMPOSE) exec php-fpm php yii migrate --interactive=0
+	$(DOCKER_COMPOSE) exec php-fpm php yii migrate-mongodb/up
+	$(DOCKER_COMPOSE) exec php-fpm php yii seeder/users
+	$(DOCKER_COMPOSE) exec php-fpm php yii seeder/user-activities
+	$(DOCKER_COMPOSE) exec php-fpm php yii seeder/user-activity-logs
 
 

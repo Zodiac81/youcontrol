@@ -36,9 +36,9 @@ services:
             - "3307:3306"
         environment:
             MYSQL_ROOT_PASSWORD: root
-            MYSQL_DATABASE: yii2db
-            MYSQL_USER: yii2
-            MYSQL_PASSWORD: secret
+            MYSQL_DATABASE: youcontrol_test_db
+            MYSQL_USER: youcontrol
+            MYSQL_PASSWORD: youcontrol-secret
         volumes:
             - mysql_data:/var/lib/mysql
         networks:
@@ -46,16 +46,20 @@ services:
         container_name: yii2-mysql
     mongo:
         image: mongo:6
-        container_name: yii2-mongo
         restart: always
         ports:
             - "27017:27017"
         volumes:
             - mongo_data:/data/db
+        networks:
+            - internal
+        container_name: yii2-mongo
     redis:
         image: redis:alpine
         ports:
             - "6379:6379"
+        networks:
+            - internal
         container_name: yii2-redis
 networks:
     internal:

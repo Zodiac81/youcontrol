@@ -1,7 +1,13 @@
 <?php
 
+use yii\queue\LogBehavior;
+use yii\queue\redis\Queue;
+use yii\redis\Connection;
+use yii\symfonymailer\Mailer;
+
 $params = require __DIR__ . '/params.php';
 $db = require __DIR__ . '/db.php';
+$mongoDb = require __DIR__ . '/mongodb.php';
 
 $config = [
     'id' => 'basic-console',
@@ -25,16 +31,38 @@ $config = [
                 ],
             ],
         ],
+        'mailer' => [
+            'class' => Mailer::class,
+            'viewPath' => '@app/mail',
+            'useFileTransport' => true,
+            'messageConfig' => [
+                'from' => ['no-reply@youcontrol.com' => 'YouControl'],
+            ],
+        ],
+        'redis' => [
+            'class' => Connection::class,
+            'hostname' => 'redis',
+            'port' => 6379,
+            'database' => 0,
+        ],
+        'queue' => [
+            'class' => Queue::class,
+            'redis' => 'redis',
+            'channel' => 'emails',
+            'as log' => LogBehavior::class,
+        ],
         'db' => $db,
+        'mongodb' => $mongoDb,
     ],
     'params' => $params,
-    /*
+    
     'controllerMap' => [
-        'fixture' => [ // Fixture generation command line.
-            'class' => 'yii\faker\FixtureController',
+        'migrate-mongodb' => [
+            'class' => 'yii\mongodb\console\controllers\MigrateController',
+            'migrationPath' => '@app/migrations/mongodb',
         ],
     ],
-    */
+    
 ];
 
 if (YII_ENV_DEV) {

@@ -1,6 +1,5 @@
 FROM php:8.2-fpm
 
-# Install system dependencies
 RUN apt-get update && apt-get install -y \
     git \
     curl \
@@ -8,22 +7,17 @@ RUN apt-get update && apt-get install -y \
     libonig-dev \
     libxml2-dev \
     libzip-dev \
-    zip \
-    unzip \
     npm nodejs \
     libmagickwand-dev \
-        imagemagick \
-        && docker-php-ext-configure zip \
-        && docker-php-ext-install zip \
-        && docker-php-ext-install intl \
-        && docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd \
-        && pecl install imagick xdebug
+    pkg-config \
+    libssl-dev \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
 
-# Clear cache
-RUN apt-get clean && rm -rf /var/lib/apt/lists/*
+RUN docker-php-ext-configure zip \
+    && docker-php-ext-install zip intl pdo_mysql mbstring exif pcntl bcmath gd
 
-# Install PHP extensions
-#RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd
+RUN pecl install mongodb \
+    && docker-php-ext-enable mongodb
 
-# Get latest Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
